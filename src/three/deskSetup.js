@@ -1968,7 +1968,9 @@ export function createDeskSetup({ isMobile, reduced = false, renderer, onChange,
       root.traverse((obj) => {
         if (!obj.isMesh) return;
         if (/_pot$/i.test(obj.material.name)) potMesh = obj;
-        if (/dirt|soil/i.test(obj.name) || /dirt|soil/i.test(obj.material.name)) obj.visible = false;
+        // Names sit on the parent node: gltfpack's quantization wraps each mesh.
+        const name = `${obj.name} ${obj.parent?.name ?? ""}`;
+        if (/dirt|soil/i.test(name) || /dirt|soil/i.test(obj.material.name)) obj.visible = false;
       });
       if (!potMesh) return;
       const box = new Box3().setFromObject(potMesh);
