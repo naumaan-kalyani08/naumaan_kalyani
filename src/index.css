@@ -106,6 +106,70 @@ html.is-locked {
   overflow: hidden;
 }
 
+/* ==========================================================================
+   Scrollbars — one look in every engine, following the theme tokens.
+   - Chromium (Chrome, Edge, Opera, Brave, Arc…) and Safari: ::-webkit-scrollbar
+     (thin blue gradient pill, inset from the edges, brighter on hover / drag).
+   - Firefox: scrollbar-color / scrollbar-width, the only hooks it offers
+     (thin, solid colours, no radius or gradient).
+   The standard properties are scoped to engines WITHOUT ::-webkit-scrollbar:
+   Chromium 121+ understands them too, and once they're set it ignores the
+   richer ::-webkit-scrollbar rules. Touch devices (iOS, Android) draw their
+   own overlay scrollbars, which can't be styled.
+   ========================================================================== */
+:root {
+  --scrollbar-size: 8px; /* the visible pill is 4px: 2px inset each side */
+  --scrollbar-track: transparent;
+  /* Translucent at rest, full colour on hover / drag. */
+  --scrollbar-thumb: rgb(59 130 246 / 0.45); /* solid fallback (Firefox) */
+  --scrollbar-thumb-bg: linear-gradient(180deg, rgb(96 165 250 / 0.45) 0%, rgb(37 99 235 / 0.45) 100%);
+  --scrollbar-thumb-hover-bg: linear-gradient(180deg, rgb(147 197 253 / 0.9) 0%, rgb(59 130 246 / 0.9) 100%);
+}
+
+:root[data-theme="light"] {
+  --scrollbar-thumb: rgb(37 99 235 / 0.4);
+  --scrollbar-thumb-bg: linear-gradient(180deg, rgb(59 130 246 / 0.4) 0%, rgb(29 78 216 / 0.4) 100%);
+  --scrollbar-thumb-hover-bg: linear-gradient(180deg, rgb(37 99 235 / 0.9) 0%, rgb(30 58 138 / 0.9) 100%);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  min-width: 40px;
+  border: 2px solid transparent; /* inset from the edges */
+  border-radius: 999px;
+  background: var(--scrollbar-thumb-bg) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover-bg) padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  border-width: 1px; /* a touch wider while dragged */
+  background: var(--scrollbar-thumb-hover-bg) padding-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none; /* no arrow buttons (Windows Chromium) */
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); /* thumb track; inherited */
+  }
+}
+
 img,
 svg,
 canvas {
