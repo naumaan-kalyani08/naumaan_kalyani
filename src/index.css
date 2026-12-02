@@ -107,29 +107,40 @@ html.is-locked {
 }
 
 /* ==========================================================================
-   Scrollbars — one look in every engine, following the theme tokens.
-   - Chromium (Chrome, Edge, Opera, Brave, Arc…) and Safari: ::-webkit-scrollbar
-     (thin blue gradient pill, inset from the edges, brighter on hover / drag).
-   - Firefox: scrollbar-color / scrollbar-width, the only hooks it offers
-     (thin, solid colours, no radius or gradient).
-   The standard properties are scoped to engines WITHOUT ::-webkit-scrollbar:
-   Chromium 121+ understands them too, and once they're set it ignores the
-   richer ::-webkit-scrollbar rules. Touch devices (iOS, Android) draw their
-   own overlay scrollbars, which can't be styled.
+   Scrollbars — a thin "living" pill (driven by src/lib/scrollbar.js):
+   - Auto-hide: faint at rest, lit while the page scrolls (html.is-scrolling).
+   - Colour: top of the pill = the section on screen (--sb-a), bottom = how
+     far down the page you are (--sb-b: blue → indigo → cyan).
+   - Glow: on hover / drag the pill widens into a neon core with a soft halo.
+   Engines:
+   - Chromium (Chrome, Edge, Opera, Brave, Arc…) and Safari: ::-webkit-scrollbar.
+   - Firefox: scrollbar-color / scrollbar-width (thin, solid colour — it has no
+     hooks for radius, gradient or hover). Scoped to engines WITHOUT
+     ::-webkit-scrollbar: Chromium 121+ understands these properties too, and
+     once they're set it ignores the richer ::-webkit-scrollbar rules.
+   - Touch devices (iOS, Android) draw their own overlay bars; not stylable.
+   Scrollbar parts can't transition: state changes are instant.
    ========================================================================== */
 :root {
-  --scrollbar-size: 8px; /* the visible pill is 4px: 2px inset each side */
-  --scrollbar-track: transparent;
-  /* Translucent at rest, full colour on hover / drag. */
-  --scrollbar-thumb: rgb(59 130 246 / 0.45); /* solid fallback (Firefox) */
-  --scrollbar-thumb-bg: linear-gradient(180deg, rgb(96 165 250 / 0.45) 0%, rgb(37 99 235 / 0.45) 100%);
-  --scrollbar-thumb-hover-bg: linear-gradient(180deg, rgb(147 197 253 / 0.9) 0%, rgb(59 130 246 / 0.9) 100%);
+  --scrollbar-size: 8px; /* the pill is 4px at rest: 2px inset each side */
+  --sb-a: 59 130 246; /* section colour (set by scrollbar.js) */
+  --sb-b: 59 130 246; /* progress colour (set by scrollbar.js) */
+  --sb-idle: 0.2; /* opacity at rest */
+  --sb-active: 0.7; /* while scrolling */
+  --sb-hover: 0.95; /* hovered / dragged core */
+  --sb-glow: 0.45; /* halo around the core */
+  --sb-alpha: var(--sb-idle);
 }
 
 :root[data-theme="light"] {
-  --scrollbar-thumb: rgb(37 99 235 / 0.4);
-  --scrollbar-thumb-bg: linear-gradient(180deg, rgb(59 130 246 / 0.4) 0%, rgb(29 78 216 / 0.4) 100%);
-  --scrollbar-thumb-hover-bg: linear-gradient(180deg, rgb(37 99 235 / 0.9) 0%, rgb(30 58 138 / 0.9) 100%);
+  --sb-idle: 0.25;
+  --sb-active: 0.65;
+  --sb-hover: 0.9;
+  --sb-glow: 0.3;
+}
+
+html.is-scrolling {
+  --sb-alpha: var(--sb-active);
 }
 
 ::-webkit-scrollbar {
@@ -139,7 +150,11 @@ html.is-locked {
 
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: var(--scrollbar-track);
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none; /* no arrow buttons (Windows Chromium) */
 }
 
 ::-webkit-scrollbar-thumb {
@@ -147,26 +162,33 @@ html.is-locked {
   min-width: 40px;
   border: 2px solid transparent; /* inset from the edges */
   border-radius: 999px;
-  background: var(--scrollbar-thumb-bg) padding-box;
+  background: linear-gradient(180deg, rgb(var(--sb-a) / var(--sb-alpha)), rgb(var(--sb-b) / var(--sb-alpha))) padding-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover-bg) padding-box;
+::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgb(var(--sb-a) / var(--sb-alpha)), rgb(var(--sb-b) / var(--sb-alpha))) padding-box;
 }
 
+/* Glow: the full 8px becomes a halo fading out from a bright 4px core. */
+::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-  border-width: 1px; /* a touch wider while dragged */
-  background: var(--scrollbar-thumb-hover-bg) padding-box;
+  border-width: 0;
+  background:
+    linear-gradient(180deg, rgb(var(--sb-a) / var(--sb-hover)), rgb(var(--sb-b) / var(--sb-hover))) center / 4px 100% no-repeat,
+    linear-gradient(90deg, transparent, rgb(var(--sb-a) / var(--sb-glow)) 50%, transparent);
 }
 
-::-webkit-scrollbar-button {
-  display: none; /* no arrow buttons (Windows Chromium) */
+::-webkit-scrollbar-thumb:horizontal:hover,
+::-webkit-scrollbar-thumb:horizontal:active {
+  background:
+    linear-gradient(90deg, rgb(var(--sb-a) / var(--sb-hover)), rgb(var(--sb-b) / var(--sb-hover))) center / 100% 4px no-repeat,
+    linear-gradient(180deg, transparent, rgb(var(--sb-a) / var(--sb-glow)) 50%, transparent);
 }
 
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); /* thumb track; inherited */
+    scrollbar-color: rgb(var(--sb-b) / var(--sb-alpha)) transparent; /* thumb track; inherited */
   }
 }
 

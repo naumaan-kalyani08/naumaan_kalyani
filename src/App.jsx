@@ -8,6 +8,7 @@ import { marqueeItems, marqueeItemsAlt, profile } from "./data/content";
 import { prefersReducedMotion, setLenis } from "./lib/scroll";
 import { isAppReady, onAppReady } from "./lib/ready";
 import { greetDevelopers, installMagnetic, installTabTitle } from "./lib/fx";
+import { installScrollbar } from "./lib/scrollbar";
 
 import Preloader from "./components/Preloader";
 import BackToTop from "./components/BackToTop";
@@ -59,14 +60,17 @@ const App = () => {
     };
   }, []);
 
-  // Small global delights: magnetic buttons, tab title, console greeting.
+  // Small global delights: magnetic buttons, tab title, console greeting,
+  // the living scrollbar.
   useEffect(() => {
     const removeMagnetic = installMagnetic();
     const removeTabTitle = installTabTitle();
+    const removeScrollbar = installScrollbar();
     greetDevelopers(profile.name);
     return () => {
       removeMagnetic();
       removeTabTitle();
+      removeScrollbar();
     };
   }, []);
 
